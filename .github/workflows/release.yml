@@ -19,27 +19,27 @@ jobs:
     # The menu bar icon needs cgo, so macOS builds on a Mac.
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with: { go-version-file: go.mod }
       - name: Check version
         run: echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "Bad version '$TAG'" >&2; exit 1; }
       - run: packaging/build-mac.sh "$TAG"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: mac, path: dist/*.zip }
 
   build:
     needs: mac
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with: { go-version-file: go.mod }
       - run: go test ./...
       - run: |
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
           go install github.com/tc-hib/go-winres@v0.3.3
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: mac, path: dist }
       - name: Build
         env:

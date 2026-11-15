@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -164,7 +165,9 @@ func loadStore() (*Store, error) {
 func (s *Store) Get() Config {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.cfg
+	c := s.cfg
+	c.Chasing = maps.Clone(c.Chasing) // Update edits the map in place; callers read their copy unlocked
+	return c
 }
 
 func (s *Store) Update(fn func(*Config)) error {

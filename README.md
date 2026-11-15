@@ -374,7 +374,7 @@ expected and what happened instead, and attach your `achievetitle.log` (it's nex
 <details>
 <summary><b>Building from source</b></summary>
 
-Requires Go 1.22+.
+Requires Go 1.26+.
 
 ```sh
 go build .

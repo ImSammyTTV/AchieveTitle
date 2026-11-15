@@ -77,9 +77,12 @@ func twitchAuthURL(clientID, redirect, state, scope string) string {
 	return "https://id.twitch.tv/oauth2/authorize?" + q.Encode()
 }
 
+// twitchValidateURL is Twitch's token check endpoint (a variable so tests can fake it).
+var twitchValidateURL = "https://id.twitch.tv/oauth2/validate"
+
 // Validate checks a token and returns the user it belongs to.
 func (t *Twitch) Validate(ctx context.Context, token string) (userID, login string, scopes []string, err error) {
-	req, _ := http.NewRequestWithContext(ctx, "GET", "https://id.twitch.tv/oauth2/validate", nil)
+	req, _ := http.NewRequestWithContext(ctx, "GET", twitchValidateURL, nil)
 	req.Header.Set("Authorization", "OAuth "+token)
 	resp, err := t.http.Do(req)
 	if err != nil {
@@ -88,6 +91,9 @@ func (t *Twitch) Validate(ctx context.Context, token string) (userID, login stri
 	defer resp.Body.Close()
 	if resp.StatusCode == 401 {
 		return "", "", nil, errTwitchAuth
+	}
+	if resp.StatusCode != 200 {
+		return "", "", nil, fmt.Errorf("checking the Twitch login: HTTP %d", resp.StatusCode)
 	}
 	var r struct {
 		UserID string   `json:"user_id"`

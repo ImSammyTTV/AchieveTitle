@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -48,10 +49,17 @@ func (s *Steam) get(ctx context.Context, path string, q url.Values, out any) err
 	case 401, 403:
 		return fmt.Errorf("steam rejected the request (HTTP %d): check your API key and that your profile + game details are public", resp.StatusCode)
 	default:
-		return fmt.Errorf("steam %s: HTTP %d", path, resp.StatusCode)
+		return &steamHTTPError{path, resp.StatusCode}
 	}
 	return json.NewDecoder(resp.Body).Decode(out)
 }
+
+type steamHTTPError struct {
+	path string
+	code int
+}
+
+func (e *steamHTTPError) Error() string { return fmt.Sprintf("steam %s: HTTP %d", e.path, e.code) }
 
 // ResolveID turns a vanity name or profile URL into a SteamID64.
 func (s *Steam) ResolveID(ctx context.Context, key, id string) (string, error) {
@@ -134,6 +142,10 @@ func (s *Steam) Achievements(ctx context.Context, key, steamID, appID string) (*
 	}
 	q := url.Values{"key": {key}, "steamid": {steamID}, "appid": {appID}, "l": {"english"}}
 	err := s.get(ctx, "/ISteamUserStats/GetPlayerAchievements/v1/", q, &r)
+	// Steam answers HTTP 400 "Requested app has no stats" for games without achievements.
+	if se := (*steamHTTPError)(nil); errors.As(err, &se) && se.code == 400 {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
