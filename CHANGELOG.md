@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- 🔒 Fixed: if Steam couldn't be reached, the error message (on screen and in the log) included your Steam API key. If yours may have been seen, make a new one
+- Fixed: `!next`, `!last` and `!rarest` no longer reply with half a sentence when there's nothing to show, and `!remaining` says "1 achievement"
+- Fixed: rare cases where the app could crash or freeze while changing what you're chasing
+- Fixed: settings are saved safely, so a crash mid-save can't leave a broken settings file
 - 💬 New `!remaining` chat command: how many achievements are left, plus the easiest one still locked (e.g. "🎯 12 achievements left in Elden Ring. Easiest one left: Lord of Frenzied Flame (9% of players have it)")
 - ✏️ New `{easiest}` and `{easiest_rarity}` title placeholders: the easiest achievement you're still missing and how rare it is
 

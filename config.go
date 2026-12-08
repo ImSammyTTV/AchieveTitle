@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -170,6 +171,8 @@ func (s *Store) Get() Config {
 func (s *Store) Update(fn func(*Config)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Copies handed out by Get share this map, so change a clone, never the original.
+	s.cfg.Chasing = maps.Clone(s.cfg.Chasing)
 	fn(&s.cfg)
 	if s.cfg.IntervalSeconds < 30 {
 		s.cfg.IntervalSeconds = 30
@@ -179,5 +182,27 @@ func (s *Store) Update(fn func(*Config)) error {
 	}
 	b, _ := json.MarshalIndent(s.cfg, "", "  ")
 	// 0600: file contains the Steam API key and Twitch token.
-	return os.WriteFile(s.path, b, 0o600)
+	return writeFileAtomic(s.path, b)
+}
+
+// writeFileAtomic replaces path in one step, so a crash mid-save leaves the old
+// file intact instead of a half-written one. The new file is readable by the
+// owner only (CreateTemp uses 0600).
+func writeFileAtomic(path string, b []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name()) // does nothing once renamed
+	_, err = f.Write(b)
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -40,7 +41,13 @@ func (s *Steam) get(ctx context.Context, path string, q url.Values, out any) err
 	}
 	resp, err := s.http.Do(req)
 	if err != nil {
-		return err
+		// The client's error quotes the whole URL, which holds the API key, and
+		// this error is logged and shown on screen. Keep only the cause.
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
+		return fmt.Errorf("steam %s: %w", path, err)
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
