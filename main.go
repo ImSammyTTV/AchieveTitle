@@ -401,6 +401,12 @@ func (s *server) quickSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Looked up before Update: Status() takes the worker lock then the store's,
+	// so taking them the other way round could deadlock.
+	chaseApp := ""
+	if in.Chasing != nil {
+		chaseApp, _ = s.worker.Locked()
+	}
 	err := s.store.Update(func(c *Config) {
 		if in.ChatEnabled != nil {
 			c.Chat.Enabled = *in.ChatEnabled
@@ -417,16 +423,14 @@ func (s *server) quickSettings(w http.ResponseWriter, r *http.Request) {
 		if in.Bar != nil {
 			c.Bar = in.Bar.clean()
 		}
-		if in.Chasing != nil {
-			if appID, _ := s.worker.Locked(); appID != "" {
-				if c.Chasing == nil {
-					c.Chasing = map[string]string{}
-				}
-				if *in.Chasing == "" {
-					delete(c.Chasing, appID)
-				} else {
-					c.Chasing[appID] = *in.Chasing
-				}
+		if chaseApp != "" {
+			if c.Chasing == nil {
+				c.Chasing = map[string]string{}
+			}
+			if *in.Chasing == "" {
+				delete(c.Chasing, chaseApp)
+			} else {
+				c.Chasing[chaseApp] = *in.Chasing
 			}
 		}
 		if in.Overlay != nil {

@@ -19,6 +19,8 @@ var eventsubURL = "wss://eventsub.wss.twitch.tv/ws"
 
 const maxChatLen = 500 // Twitch's chat message limit
 
+const allUnlockedReply = "🏆 {channel} has unlocked every achievement in {game}!"
+
 // Chat answers chat commands and announces unlocks, as the streamer's bot
 // account or (as a fallback) their own channel account.
 type Chat struct {
@@ -284,7 +286,20 @@ func (c *Chat) handle(ctx context.Context, cfg Config, acc chatAccount, ev chatE
 	case cmd.ID == "chasing" && vars["chasing"] == "":
 		tmpl = "{channel} isn't chasing a particular achievement right now."
 	case cmd.ID == "remaining" && vars["easiest"] == "":
-		tmpl = "🏆 {channel} has unlocked every achievement in {game}!"
+		tmpl = allUnlockedReply
+	case cmd.ID == "next" && vars["next"] == "" && vars["remaining"] == "0":
+		tmpl = allUnlockedReply
+	case cmd.ID == "next" && vars["next"] == "":
+		tmpl = "Steam has no rarity data for {game}, so there's no next hunt to suggest."
+	case cmd.ID == "last" && vars["recent"] == "",
+		cmd.ID == "rarest" && vars["rarest"] == "" && vars["unlocked"] == "0":
+		tmpl = "{channel} hasn't unlocked any achievements in {game} yet."
+	case cmd.ID == "rarest" && vars["rarest"] == "":
+		tmpl = "Steam has no rarity data for {game}."
+	}
+	if vars["remaining"] == "1" {
+		// Also fixes replies already saved in the streamer's settings.
+		tmpl = strings.ReplaceAll(tmpl, "{remaining} achievements", "{remaining} achievement")
 	}
 	if msg := renderChat(tmpl, vars); msg != "" {
 		c.send(ctx, cfg, acc, msg, ev.MessageID)
