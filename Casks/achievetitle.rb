@@ -1,9 +1,9 @@
 cask "achievetitle" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.7.14"
-  sha256 arm:   "ea425fd1aa4403028c1c68963a3f0aca9e742b6336781323425d9aa238a7adaf",
-         intel: "9cbf8e238922c50f6577ce3445ee249841ff967adca779a6af13b502ec5a538c"
+  version "0.7.15"
+  sha256 arm:   "e2316b5aab549a9fbba4ea7f8bf7b9926cc936021b501a21a2950b171c93d167",
+         intel: "9ff0dce6dedbfb4859f5cb2f4a01c08c4f513fecd13d66d490d83f7ed0902bfd"
 
   url "https://github.com/ImSammyTTV/AchieveTitle/releases/download/v#{version}/AchieveTitle-v#{version}-darwin-#{arch}.zip"
   name "AchieveTitle"
