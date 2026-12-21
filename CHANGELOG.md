@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.7.15
 - 🔒 Fixed: if Steam couldn't be reached, the error message (on screen and in the log) included your Steam API key. If yours may have been seen, make a new one
 - Fixed: `!next`, `!last` and `!rarest` no longer reply with half a sentence when there's nothing to show, and `!remaining` says "1 achievement"
 - Fixed: rare cases where the app could crash or freeze while changing what you're chasing
